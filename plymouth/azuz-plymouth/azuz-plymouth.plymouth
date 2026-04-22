@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Azuz-Plymouth
+Description=Cyberpunk Anime splash screen for Azuz-OS — v2.0.4
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/azuz-plymouth
+ScriptFile=/usr/share/plymouth/themes/azuz-plymouth/azuz-plymouth.script

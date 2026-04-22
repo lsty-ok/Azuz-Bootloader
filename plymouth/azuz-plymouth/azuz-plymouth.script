@@ -1,0 +1,188 @@
+// =============================================================================
+//  AZUZ-OS PLYMOUTH THEME — azuz-plymouth.script
+//  Style: Cyberpunk Anime HUD
+//  Language: Plymouth Script (C/JS-like syntax)
+//  Author: Azuz
+//  Version: 2.0.4-STABLE
+//
+//  Animation sequence:
+//  0-60f   : Background fade in
+//  0-80f   : Logo fade in
+//  80+     : Logo glow pulse (breathing effect)
+//  Always  : Progress bar fills left-to-right based on boot progress
+//  Always  : Status text updates from kernel messages
+// =============================================================================
+
+// ── Screen dimensions ────────────────────────────────────────────────────────
+screen_w = Window.GetWidth();
+screen_h = Window.GetHeight();
+
+// ── Color constants (R, G, B as 0.0-1.0) ────────────────────────────────────
+CYAN_R   = 0.0;
+CYAN_G   = 0.984;   // 251/255
+CYAN_B   = 0.984;
+
+DIM_R    = 0.051;   // #0d1515
+DIM_G    = 0.082;
+DIM_B    = 0.082;
+
+// ── Load & place background ──────────────────────────────────────────────────
+bg_img    = Image("background.png");
+bg_sprite = Sprite(bg_img);
+bg_sprite.SetX(0);
+bg_sprite.SetY(0);
+bg_sprite.SetZ(0);
+bg_sprite.SetOpacity(0);   // starts invisible, fades in
+
+// ── Load & place logo ────────────────────────────────────────────────────────
+logo_img    = Image("logo.png");
+logo_w      = logo_img.GetWidth();
+logo_h      = logo_img.GetHeight();
+logo_x      = screen_w / 2 - logo_w / 2;
+logo_y      = screen_h / 2 - logo_h / 2 - 50;
+
+logo_sprite = Sprite(logo_img);
+logo_sprite.SetX(logo_x);
+logo_sprite.SetY(logo_y);
+logo_sprite.SetZ(10);
+logo_sprite.SetOpacity(0);   // starts invisible
+
+// ── Progress bar setup ───────────────────────────────────────────────────────
+bar_w       = Math.Int(screen_w * 0.35);   // 35% of screen width
+bar_h       = 3;
+bar_x       = screen_w / 2 - bar_w / 2;
+bar_y       = logo_y + logo_h + 48;
+
+// Track (background of progress bar)
+bar_track_img    = Image.Scale(Image("background.png"), bar_w, bar_h);
+bar_track_img    = bar_track_img.Rotate(0);   // identity, just a surface
+// We draw the track as a thin dim rectangle using a solid-color box trick:
+bar_track_canvas = Image(bar_w, bar_h);
+// Fill with dim color manually via a 1-pixel image scaled up:
+dim_pixel        = Image(1, 1);
+dim_pixel.DrawPixel(0, 0, DIM_R + 0.06, DIM_G + 0.06, DIM_B + 0.06, 1.0);
+bar_track_img    = dim_pixel.Scale(bar_w, bar_h);
+
+bar_track        = Sprite(bar_track_img);
+bar_track.SetX(bar_x);
+bar_track.SetY(bar_y);
+bar_track.SetZ(8);
+bar_track.SetOpacity(0);   // will fade in with logo
+
+// Fill (the actual progress)
+progress_pixel   = Image(1, 1);
+progress_pixel.DrawPixel(0, 0, CYAN_R, CYAN_G, CYAN_B, 1.0);
+progress_fill    = Sprite();
+progress_fill.SetX(bar_x);
+progress_fill.SetY(bar_y);
+progress_fill.SetZ(9);
+progress_fill.SetOpacity(0);
+
+// ── Status text ──────────────────────────────────────────────────────────────
+status_text   = "INITIALIZING KERNEL...";
+status_img    = Image.Text(status_text, CYAN_R, CYAN_G, CYAN_B);
+status_sprite = Sprite(status_img);
+status_sprite.SetX(screen_w / 2 - status_img.GetWidth() / 2);
+status_sprite.SetY(bar_y + bar_h + 18);
+status_sprite.SetZ(11);
+status_sprite.SetOpacity(0);
+
+// ── Separator line above footer ──────────────────────────────────────────────
+line_pixel = Image(1, 1);
+line_pixel.DrawPixel(0, 0, CYAN_R, CYAN_G, CYAN_B, 0.15);
+line_img   = line_pixel.Scale(Math.Int(screen_w * 0.6), 1);
+line_sprite = Sprite(line_img);
+line_sprite.SetX(screen_w / 2 - line_img.GetWidth() / 2);
+line_sprite.SetY(bar_y - 24);
+line_sprite.SetZ(8);
+line_sprite.SetOpacity(0);
+
+// ── Version label ────────────────────────────────────────────────────────────
+ver_img    = Image.Text("V2.0.4-STABLE", CYAN_R, CYAN_G, CYAN_B);
+ver_sprite = Sprite(ver_img);
+ver_sprite.SetX(screen_w / 2 - ver_img.GetWidth() / 2);
+ver_sprite.SetY(bar_y + bar_h + 38);
+ver_sprite.SetZ(11);
+ver_sprite.SetOpacity(0);
+
+// ── Animation state ──────────────────────────────────────────────────────────
+frame        = 0;
+boot_progress = 0.0;
+
+// ── Boot progress callback ───────────────────────────────────────────────────
+fun boot_progress_cb(time, progress) {
+    boot_progress = progress;
+}
+Plymouth.SetBootProgressFunction(boot_progress_cb);
+
+// ── Status text update callback ──────────────────────────────────────────────
+fun update_status_cb(status) {
+    // Map verbose kernel messages to clean HUD text
+    if (String.Contains(status, "Loading")) {
+        display = "LOADING MODULES...";
+    } else if (String.Contains(status, "mount") || String.Contains(status, "Mount")) {
+        display = "MOUNTING FILESYSTEMS...";
+    } else if (String.Contains(status, "network") || String.Contains(status, "Network")) {
+        display = "STARTING NETWORK...";
+    } else if (String.Contains(status, "display") || String.Contains(status, "display")) {
+        display = "INITIALIZING DISPLAY...";
+    } else {
+        display = "KERNEL_LOAD_INIT...";
+    }
+
+    new_img = Image.Text(display, CYAN_R, CYAN_G, CYAN_B);
+    status_sprite.SetImage(new_img);
+    status_sprite.SetX(screen_w / 2 - new_img.GetWidth() / 2);
+}
+Plymouth.SetUpdateStatusFunction(update_status_cb);
+
+// ── Main refresh loop (called ~50x per second) ───────────────────────────────
+fun refresh_cb() {
+    frame += 1;
+
+    // ── Phase 1: Background fade in (frames 0-40) ──
+    if (frame <= 40) {
+        bg_sprite.SetOpacity(frame / 40.0);
+    } else {
+        bg_sprite.SetOpacity(1.0);
+    }
+
+    // ── Phase 2: Logo + UI elements fade in (frames 20-80) ──
+    if (frame >= 20 && frame <= 80) {
+        fade = (frame - 20) / 60.0;
+        logo_sprite.SetOpacity(fade);
+        bar_track.SetOpacity(fade * 0.6);
+        progress_fill.SetOpacity(fade);
+        status_sprite.SetOpacity(fade * 0.7);
+        ver_sprite.SetOpacity(fade * 0.5);
+        line_sprite.SetOpacity(fade * 0.4);
+    } else if (frame > 80) {
+        // ── Phase 3: Glow pulse on logo ──
+        // Smooth sine wave between 0.75 and 1.0
+        pulse = Math.Sin(frame / 45.0) * 0.125 + 0.875;
+        logo_sprite.SetOpacity(pulse);
+        bar_track.SetOpacity(0.6);
+        progress_fill.SetOpacity(1.0);
+        status_sprite.SetOpacity(0.7);
+        ver_sprite.SetOpacity(0.5);
+        line_sprite.SetOpacity(0.4);
+    }
+
+    // ── Progress bar fill (always active) ──
+    if (boot_progress > 0) {
+        fill_w = Math.Int(bar_w * boot_progress);
+        if (fill_w < 1) { fill_w = 1; }
+        fill_img = progress_pixel.Scale(fill_w, bar_h);
+        progress_fill.SetImage(fill_img);
+    }
+}
+Plymouth.SetRefreshFunction(refresh_cb);
+
+// ── Quit callback (fade everything out) ──────────────────────────────────────
+fun quit_cb() {
+    logo_sprite.SetOpacity(0);
+    status_sprite.SetOpacity(0);
+    progress_fill.SetOpacity(0);
+    bar_track.SetOpacity(0);
+}
+Plymouth.SetQuitFunction(quit_cb);

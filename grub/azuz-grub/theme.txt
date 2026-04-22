@@ -1,0 +1,191 @@
+# =============================================================================
+#  AZUZ-OS GRUB THEME — theme.txt
+#  Style: Cyberpunk Anime / Glassmorphism HUD
+#  Author: Azuz
+#  Version: 2.0.4-STABLE
+#  Supports: UEFI & Legacy BIOS | 1920x1080 & 1920x1200
+# =============================================================================
+
+# ── Global Settings ──────────────────────────────────────────────────────────
+desktop-image:     "background.png"
+desktop-color:     "#0d1515"
+title-text:        ""
+message-font:      "font-mono 12"
+terminal-font:     "font-mono 14"
+terminal-box:      "terminal_box_*.png"
+
+# ── TOP NAV BAR ───────────────────────────────────────────────────────────────
+# Brand title — left top
++ label {
+  left   = 48
+  top    = 24
+  width  = 420
+  height = 28
+  text   = "Azuz-OS BOOTLOADER"
+  font   = "font-main 18"
+  color  = "#ffffff"
+  align  = "left"
+}
+
+# Nav icon hints — right top
++ label {
+  left   = 100%-260
+  top    = 28
+  width  = 230
+  height = 14
+  text   = "[T] TERMINAL  [S] SETTINGS  [P] POWER"
+  font   = "font-mono 9"
+  color  = "#b9cac9"
+  align  = "right"
+}
+
+# Top bar bottom border (thin line effect via label)
++ label {
+  left   = 0
+  top    = 64
+  width  = 100%
+  height = 1
+  text   = ""
+  color  = "#3a4a49"
+}
+
+# ── SYSTEM INFO (Left Column) ─────────────────────────────────────────────────
++ label {
+  left   = 48
+  top    = 100
+  width  = 200
+  height = 14
+  text   = "SYSTEM_BOOT"
+  font   = "font-mono 10"
+  color  = "#b9cac9"
+  align  = "left"
+}
+
++ label {
+  left   = 48
+  top    = 118
+  width  = 200
+  height = 12
+  text   = "V2.0.4-STABLE"
+  font   = "font-mono 9"
+  color  = "#00dddd"
+  align  = "left"
+}
+
+# ── BOOT MENU ─────────────────────────────────────────────────────────────────
++ boot_menu {
+  left                     = 48
+  top                      = 155
+  width                    = 308
+  height                   = 220
+
+  item_font                = "font-mono 12"
+  item_color               = "#b9cac9"
+  selected_item_color      = "#00fbfb"
+  item_height              = 48
+  item_spacing             = 4
+  item_padding_horiz       = 16
+
+  icon_width               = 22
+  icon_height              = 22
+  item_icon_space          = 14
+
+  # Highlight pixmap (semi-transparent cyan bar)
+  selected_item_pixmap_style = "menu_hl_*.png"
+}
+
+# ── HUD — Right Top Corner ────────────────────────────────────────────────────
++ label {
+  left   = 100%-270
+  top    = 80
+  width  = 240
+  height = 13
+  text   = "SECURE_BOOT: ENABLED"
+  font   = "font-mono 10"
+  color  = "#00dddd"
+  align  = "right"
+}
+
++ label {
+  left   = 100%-270
+  top    = 97
+  width  = 240
+  height = 13
+  text   = "MEM_CHK: PASS"
+  font   = "font-mono 10"
+  color  = "#00dddd"
+  align  = "right"
+}
+
+# ── GHOST WATERMARK TEXT (decorative) ─────────────────────────────────────────
+# (Simulated via a very low-opacity label — actual opacity not supported in GRUB,
+#  but placing it as a stylistic element with muted color)
++ label {
+  left   = 100%-520
+  top    = 100%-220
+  width  = 500
+  height = 80
+  text   = "NEO_OS"
+  font   = "font-main 72"
+  color  = "#192121"
+  align  = "right"
+}
+
+# ── BOTTOM FOOTER BAR ─────────────────────────────────────────────────────────
+# Footer top border
++ label {
+  left   = 0
+  top    = 100%-72
+  width  = 100%
+  height = 1
+  text   = ""
+  color  = "#3a4a49"
+}
+
+# Status text — left
++ label {
+  left   = 48
+  top    = 100%-52
+  width  = 600
+  height = 13
+  text   = "SYSTEM STATUS: OPTIMAL // KERNEL_LOAD_INIT"
+  font   = "font-mono 9"
+  color  = "#00dddd"
+  align  = "left"
+}
+
+# Timeout / Boot progress bar — center bottom
++ progress_bar {
+  id           = "__timeout__"
+  left         = 25%
+  top          = 100%-6
+  width        = 50%
+  height       = 3
+  fg_color     = "#00fbfb"
+  bg_color     = "#192121"
+  border_color = "#3a4a49"
+}
+
+# Navigation hints — center footer
++ label {
+  left   = 50%-140
+  top    = 100%-52
+  width  = 280
+  height = 13
+  text   = "[↑↓] NAVIGATE   [ENTER] SELECT"
+  font   = "font-mono 9"
+  color  = "#00fbfb"
+  align  = "center"
+}
+
+# Links — right footer
++ label {
+  left   = 100%-360
+  top    = 100%-52
+  width  = 330
+  height = 13
+  text   = "UEFI Settings   Command Line   Reboot"
+  font   = "font-mono 9"
+  color  = "#839493"
+  align  = "right"
+}
