@@ -1,106 +1,142 @@
-// =============================================================================
-//  AZUZ-OS PLYMOUTH THEME
-//  Style: Responsive Aesthetic & Orbit Spinner
-//  Version: 2.2.0-STABLE
-// =============================================================================
+# =============================================================================
+#  AZUZ-OS PLYMOUTH THEME — azuz-plymouth.script
+#  Style : Cyberpunk Dark  (dark background, cyan progress bar, white text)
+#  Engine: Plymouth Script (native — no external animation PNGs needed)
+#
+#  Tested on: Ubuntu 20.04+, Fedora 36+
+# =============================================================================
 
-screen_w = Window.GetWidth();
-screen_h = Window.GetHeight();
+# ── Constants ─────────────────────────────────────────────────────────────────
+PROGRESS_BAR_HEIGHT   = 3;
+PROGRESS_BAR_Y_OFFSET = 0.82;   # 82% of screen height from top
+LOGO_Y_OFFSET         = 0.38;   # 38% of screen height from top
+LABEL_Y_OFFSET        = 0.55;
 
-// ── Responsive Background ────────────────────────────────────────────────────
-bg_image = Image("background.png");
-bg_w = bg_image.GetWidth();
-bg_h = bg_image.GetHeight();
+# ── Colors (Cyberpunk Dark) ───────────────────────────────────────────────────
+# Background: very dark navy  #0A0E1A
+# Accent:     cyan             #00E5FF
+# Text:       soft white       #E0E6F0
+# Dim text:   slate gray       #5A6478
 
-screen_ratio = screen_w / screen_h;
-bg_ratio = bg_w / bg_h;
-
-if (screen_ratio > bg_ratio) {
-    // Screen is wider than image aspect
-    scale_factor = screen_w / bg_w;
-} else {
-    // Screen is taller than image aspect
-    scale_factor = screen_h / bg_h;
+# ── Helper: Integer conversion ────────────────────────────────────────────────
+fun IntOf(x) {
+    return Math.Int(x);
 }
 
-scaled_bg = bg_image.Scale(bg_w * scale_factor, bg_h * scale_factor);
-bg_sprite = Sprite(scaled_bg);
-bg_sprite.SetX(screen_w / 2 - scaled_bg.GetWidth() / 2);
-bg_sprite.SetY(screen_h / 2 - scaled_bg.GetHeight() / 2);
-bg_sprite.SetZ(-10);
+# ── Screen dimensions ─────────────────────────────────────────────────────────
+screen_width  = Window.GetWidth();
+screen_height = Window.GetHeight();
 
+# ── Background ────────────────────────────────────────────────────────────────
+Window.SetBackgroundTopColor(0.039, 0.055, 0.102);    # #0A0E1A
+Window.SetBackgroundBottomColor(0.020, 0.027, 0.055); # #05071A
 
-// ── Teks Loading (Font Crimson) ───────────────────────────────────────────────
-status_img = Image.Text("SYSTEM BOOTING...", 0.95, 0.96, 0.96, 1.0, "Crimson Text SemiBold 16");
-status_sprite = Sprite(status_img);
-status_sprite.SetX(screen_w / 2 - status_img.GetWidth() / 2);
-status_sprite.SetY(screen_h / 2 + 60);
-status_sprite.SetZ(10);
-status_sprite.SetOpacity(0);
+# ── Logo / Title Text ─────────────────────────────────────────────────────────
+logo_image  = Image.Text("AZUZ-OS", 0.878, 0.902, 0.941, 1.0);   # #E0E6F0
+logo_sprite = Sprite(logo_image);
+logo_sprite.SetPosition(
+    IntOf(screen_width / 2 - logo_image.GetWidth() / 2),
+    IntOf(screen_height * LOGO_Y_OFFSET),
+    1
+);
 
+# ── Subtitle Text ─────────────────────────────────────────────────────────────
+subtitle_image  = Image.Text("SYSTEM BOOT", 0.353, 0.392, 0.471, 1.0);  # #5A6478
+subtitle_sprite = Sprite(subtitle_image);
+subtitle_sprite.SetPosition(
+    IntOf(screen_width / 2 - subtitle_image.GetWidth() / 2),
+    IntOf(screen_height * LOGO_Y_OFFSET + logo_image.GetHeight() + 8),
+    1
+);
 
-// ── Orbit Spinner Animation ──────────────────────────────────────────────────
-particle_img = Image("particle.png");
-// Scale particle slightly for better look if needed
-particle_img = particle_img.Scale(particle_img.GetWidth() * 0.5, particle_img.GetHeight() * 0.5);
+# ── Status Text ───────────────────────────────────────────────────────────────
+status_image  = Image.Text("Loading...", 0.353, 0.392, 0.471, 1.0);
+status_sprite = Sprite(status_image);
+status_sprite.SetPosition(
+    IntOf(screen_width / 2 - status_image.GetWidth() / 2),
+    IntOf(screen_height * LABEL_Y_OFFSET),
+    1
+);
 
-num_dots = 3;
-radius = 25;
-center_x = screen_w / 2;
-center_y = screen_h / 2;
+# ── Progress Bar — Background Track ──────────────────────────────────────────
+BAR_WIDTH     = IntOf(screen_width * 0.40);   # 40% of screen width
+bar_x         = IntOf(screen_width / 2 - BAR_WIDTH / 2);
+bar_y         = IntOf(screen_height * PROGRESS_BAR_Y_OFFSET);
 
-i = 0;
-while (i < num_dots) {
-    dots[i].sprite = Sprite(particle_img);
-    dots[i].sprite.SetZ(10);
-    dots[i].sprite.SetOpacity(0);
-    dots[i].offset = (Math.Pi() * 2 / num_dots) * i;
-    i++;
+track_image   = Image(BAR_WIDTH, PROGRESS_BAR_HEIGHT);
+track_opacity = track_image.GetOpaqueImage(0.133, 0.157, 0.208, 0.6);  # #222840 dim
+track_sprite  = Sprite(track_opacity);
+track_sprite.SetPosition(bar_x, bar_y, 2);
+
+# ── Progress Bar — Fill ───────────────────────────────────────────────────────
+fill_sprite = Sprite();
+fill_sprite.SetPosition(bar_x, bar_y, 3);
+
+# Global: track current fill width to avoid redundant redraws
+global.current_fill_width = 0;
+
+# ── Boot Progress Callback ────────────────────────────────────────────────────
+fun boot_progress_cb(duration, progress) {
+    new_width = IntOf(BAR_WIDTH * progress);
+    if (new_width < 1) { new_width = 1; }
+
+    if (new_width != global.current_fill_width) {
+        fill_image = Image(new_width, PROGRESS_BAR_HEIGHT);
+        # Cyan glow: #00E5FF = rgb(0, 0.898, 1.0)
+        fill_colored = fill_image.GetOpaqueImage(0.0, 0.898, 1.0, 1.0);
+        fill_sprite.SetImage(fill_colored);
+        global.current_fill_width = new_width;
+    }
 }
+Plymouth.SetBootProgressFunction(boot_progress_cb);
 
-// ── Animasi Frame Loop ───────────────────────────────────────────────────────
-frame = 0;
+# ── Status Message Handler ────────────────────────────────────────────────────
+fun status_msg_cb(text) {
+    if (text == "") { return; }
+    new_img = Image.Text(text, 0.353, 0.392, 0.471, 1.0);
+    status_sprite.SetImage(new_img);
+    status_sprite.SetPosition(
+        IntOf(screen_width / 2 - new_img.GetWidth() / 2),
+        IntOf(screen_height * LABEL_Y_OFFSET),
+        1
+    );
+}
+Plymouth.SetUpdateStatusFunction(status_msg_cb);
+
+# ── Refresh / Fade-in ─────────────────────────────────────────────────────────
+global.fade_step   = 0;
+FADE_MAX           = 40;   # 40 frames to reach full opacity
 
 fun refresh_cb() {
-    frame++;
-    
-    // Teks fade-in lalu breathing effect
-    if (frame <= 60) {
-        status_sprite.SetOpacity(frame / 60.0);
-        
-        i = 0;
-        while (i < num_dots) {
-            dots[i].sprite.SetOpacity(frame / 60.0);
-            i++;
-        }
-    } else {
-        breath = (Math.Sin(frame / 20.0) + 1.0) / 2.0; // Nilai 0.0 sampai 1.0
-        status_sprite.SetOpacity(0.4 + breath * 0.6);  // Nilai 0.4 sampai 1.0
-    }
-    
-    // Orbiting dots
-    i = 0;
-    while (i < num_dots) {
-        // Kecepatan putaran
-        angle = frame / 15.0 + dots[i].offset;
-        
-        x = center_x + Math.Cos(angle) * radius - particle_img.GetWidth() / 2;
-        y = center_y + Math.Sin(angle) * radius - particle_img.GetHeight() / 2;
-        
-        dots[i].sprite.SetX(x);
-        dots[i].sprite.SetY(y);
-        i++;
+    if (global.fade_step < FADE_MAX) {
+        alpha = global.fade_step / FADE_MAX;
+        logo_sprite.SetOpacity(alpha);
+        subtitle_sprite.SetOpacity(alpha);
+        status_sprite.SetOpacity(alpha);
+        global.fade_step = global.fade_step + 1;
     }
 }
 Plymouth.SetRefreshFunction(refresh_cb);
 
-// ── Callback Keluar ──────────────────────────────────────────────────────────
+# ── Password Dialog (Disk Encryption) ─────────────────────────────────────────
+fun show_password_cb(prompt, bullets) {
+    pass_img = Image.Text(prompt + ": " + String.Repeat("*", bullets),
+                          0.878, 0.902, 0.941, 1.0);
+    status_sprite.SetImage(pass_img);
+    status_sprite.SetPosition(
+        IntOf(screen_width / 2 - pass_img.GetWidth() / 2),
+        IntOf(screen_height * LABEL_Y_OFFSET),
+        1
+    );
+}
+Plymouth.SetDisplayPasswordFunction(show_password_cb);
+
+# ── Quit / Hide ────────────────────────────────────────────────────────────────
 fun quit_cb() {
+    logo_sprite.SetOpacity(0);
+    subtitle_sprite.SetOpacity(0);
     status_sprite.SetOpacity(0);
-    i = 0;
-    while (i < num_dots) {
-        dots[i].sprite.SetOpacity(0);
-        i++;
-    }
+    track_sprite.SetOpacity(0);
+    fill_sprite.SetOpacity(0);
 }
 Plymouth.SetQuitFunction(quit_cb);

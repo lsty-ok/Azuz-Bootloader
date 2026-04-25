@@ -1,100 +1,100 @@
 # =============================================================================
-#  AZUZ-OS GRUB THEME
-#  Style: Soft Aesthetic / Minimalist
-#  Version: 2.1.0-STABLE
+#  AZUZ-OS GRUB THEME — theme.txt
+#  Style   : Cyberpunk Dark / Minimalist HUD
+#  Version : 3.0.0
 # =============================================================================
 
-# ── Global Settings ──────────────────────────────────────────────────────────
+# ── Global ────────────────────────────────────────────────────────────────────
 desktop-image:     "background.png"
-desktop-color:     "#111111"
+desktop-color:     "#0A0E1A"
 title-text:        ""
-message-font:      "Crimson Text SemiBold 14"
-terminal-font:     "Crimson Text SemiBold 16"
-terminal-box:      "terminal_box_*.png"
 
-# ── Title & Branding (Kiri) ──────────────────────────────────────────────────
+# Gunakan font yang dikompilasi oleh installer (fallback ke Unifont jika tidak ada)
+message-font:      "crimsontext-14"
+terminal-font:     "crimsontext-16"
+
+# ── Branding — Kiri Atas ──────────────────────────────────────────────────────
 + label {
   left   = 60
-  top    = 50
-  width  = 400
-  height = 30
-  text   = "AZUZ-OS BOOTLOADER"
-  font   = "Crimson Text SemiBold 24"
-  color  = "#F3F4F6"
+  top    = 48
+  width  = 500
+  height = 32
+  text   = "AZUZ-OS"
+  font   = "crimsontext-24"
+  color  = "#E0E6F0"
   align  = "left"
 }
 
 + label {
   left   = 60
-  top    = 85
-  width  = 200
-  height = 15
-  text   = "SYSTEM_BOOT"
-  font   = "Crimson Text SemiBold 12"
-  color  = "#D1D5DB"
+  top    = 84
+  width  = 300
+  height = 16
+  text   = "BOOTLOADER // SYSTEM SELECT"
+  font   = "crimsontext-12"
+  color  = "#3D4F6E"
   align  = "left"
 }
 
-+ label {
-  left   = 60
-  top    = 105
-  width  = 200
-  height = 15
-  text   = "v2.1.0-AESTHETIC"
-  font   = "Crimson Text SemiBold 12"
-  color  = "#82AAFF"
-  align  = "left"
+# ── Separator line (simulasi via progress_bar statis) ─────────────────────────
++ progress_bar {
+  left         = 60
+  top          = 112
+  width        = 500
+  height       = 1
+  fg_color     = "#1A2540"
+  bg_color     = "#1A2540"
+  border_color = "#1A2540"
 }
 
-# ── Menu Utama (Kiri) ────────────────────────────────────────────────────────
+# ── Boot Menu ─────────────────────────────────────────────────────────────────
 + boot_menu {
   left                     = 60
-  top                      = 160
-  width                    = 450
-  height                   = 350
-  item_font                = "Crimson Text SemiBold 14"
-  item_color               = "#D1D5DB"
-  selected_item_color      = "#FFFFFF"
+  top                      = 130
+  width                    = 520
+  height                   = 360
+  item_font                = "crimsontext-14"
+  item_color               = "#8FA3BF"
+  selected_item_color      = "#00E5FF"
   item_height              = 48
-  item_spacing             = 8
-  item_padding_horiz       = 12
+  item_spacing             = 6
+  item_padding_horiz       = 16
   icon_width               = 32
   icon_height              = 32
-  item_icon_space          = 16
-  selected_item_pixmap_style = "menu_hl_*.png"
+  item_icon_space          = 14
 }
 
-# ── Progress Bar (Kiri Bawah) ────────────────────────────────────────────────
+# ── Timeout Progress Bar — Bawah Kiri ────────────────────────────────────────
 + progress_bar {
   id           = "__timeout__"
   left         = 60
-  top          = 100%-100
-  width        = 350
+  top          = 100%-72
+  width        = 520
   height       = 2
-  fg_color     = "#82AAFF"
-  bg_color     = "#333333"
-  border_color = "#333333"
+  fg_color     = "#00E5FF"
+  bg_color     = "#1A2540"
+  border_color = "#1A2540"
 }
 
-# ── Informasi Footer (Kiri Bawah) ────────────────────────────────────────────
+# ── Footer Labels ─────────────────────────────────────────────────────────────
 + label {
   left   = 60
-  top    = 100%-65
-  width  = 600
-  height = 15
-  text   = "SYSTEM STATUS: OPTIMAL"
-  font   = "Crimson Text SemiBold 12"
-  color  = "#D1D5DB"
+  top    = 100%-52
+  width  = 520
+  height = 14
+  text   = "↑↓  NAVIGATE     ENTER  SELECT     ESC  CANCEL"
+  font   = "crimsontext-12"
+  color  = "#3D4F6E"
   align  = "left"
 }
 
 + label {
   left   = 60
-  top    = 100%-45
-  width  = 600
-  height = 15
-  text   = "[↑↓] NAVIGATE   [ENTER] SELECT"
-  font   = "Crimson Text SemiBold 12"
-  color  = "#82AAFF"
+  top    = 100%-30
+  width  = 520
+  height = 14
+  text   = "github.com/lsty-ok/Azuz-Bootloader"
+  font   = "crimsontext-12"
+  color  = "#1E2D4A"
   align  = "left"
 }
