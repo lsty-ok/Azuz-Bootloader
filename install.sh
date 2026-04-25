@@ -98,13 +98,9 @@ if [ "$DISTRO" = "ubuntu" ]; then
     GRUB_CFG="$GRUB_BASE/grub.cfg"
     [ "$BOOT_MODE" = "uefi" ] && GRUB_BASE="/boot/grub"   # Ubuntu UEFI still uses /boot/grub
 elif [ "$DISTRO" = "fedora" ]; then
-    if [ "$BOOT_MODE" = "uefi" ]; then
-        GRUB_BASE="/boot/efi/EFI/fedora"
-        GRUB_UPDATE_CMD="grub2-mkconfig -o $GRUB_BASE/grub.cfg"
-    else
-        GRUB_BASE="/boot/grub2"
-        GRUB_UPDATE_CMD="grub2-mkconfig -o $GRUB_BASE/grub.cfg"
-    fi
+    # Since Fedora 34+, grub.cfg is unified at /boot/grub2/grub.cfg for both UEFI and Legacy
+    GRUB_BASE="/boot/grub2"
+    GRUB_UPDATE_CMD="grub2-mkconfig -o $GRUB_BASE/grub.cfg"
     GRUB_CFG="$GRUB_BASE/grub.cfg"
 fi
 
@@ -156,14 +152,20 @@ else
     FONT_TOOL=""
 fi
 
-if [ -n "$FONT_TOOL" ] && [ -f "$SCRIPT_DIR/assets/fonts/SpaceGrotesk-Medium.ttf" ]; then
+if [ -n "$FONT_TOOL" ] && [ -f "$SCRIPT_DIR/assets/fonts/CrimsonText-SemiBold.ttf" ]; then
     echo "  Converting fonts..."
-    $FONT_TOOL -s 18 -o "$GRUB_THEME_DIR/font-main.pf2" \
-        "$SCRIPT_DIR/assets/fonts/SpaceGrotesk-Medium.ttf" 2>/dev/null && \
-        echo "  font-main.pf2 ✓" || echo -e "  ${YELLOW}font conversion skipped${NC}"
-    $FONT_TOOL -s 12 -o "$GRUB_THEME_DIR/font-mono.pf2" \
-        "$SCRIPT_DIR/assets/fonts/SpaceGrotesk-Medium.ttf" 2>/dev/null && \
-        echo "  font-mono.pf2 ✓" || true
+    $FONT_TOOL -s 24 -o "$GRUB_THEME_DIR/font-main-24.pf2" \
+        "$SCRIPT_DIR/assets/fonts/CrimsonText-SemiBold.ttf" 2>/dev/null && \
+        echo "  font-main-24.pf2 ✓" || echo -e "  ${YELLOW}font conversion skipped${NC}"
+    $FONT_TOOL -s 16 -o "$GRUB_THEME_DIR/font-mono-16.pf2" \
+        "$SCRIPT_DIR/assets/fonts/CrimsonText-SemiBold.ttf" 2>/dev/null && \
+        echo "  font-mono-16.pf2 ✓" || true
+    $FONT_TOOL -s 14 -o "$GRUB_THEME_DIR/font-mono-14.pf2" \
+        "$SCRIPT_DIR/assets/fonts/CrimsonText-SemiBold.ttf" 2>/dev/null && \
+        echo "  font-mono-14.pf2 ✓" || true
+    $FONT_TOOL -s 12 -o "$GRUB_THEME_DIR/font-mono-12.pf2" \
+        "$SCRIPT_DIR/assets/fonts/CrimsonText-SemiBold.ttf" 2>/dev/null && \
+        echo "  font-mono-12.pf2 ✓" || true
 fi
 
 echo -e "${GREEN}  [✓] GRUB theme installed to $GRUB_THEME_DIR${NC}"

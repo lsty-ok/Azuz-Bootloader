@@ -1,45 +1,61 @@
 // =============================================================================
 //  AZUZ-OS PLYMOUTH THEME
-//  Style: Aesthetic Minimalist & Floating Particles
-//  Version: 2.1.0-STABLE
+//  Style: Responsive Aesthetic & Orbit Spinner
+//  Version: 2.2.0-STABLE
 // =============================================================================
 
 screen_w = Window.GetWidth();
 screen_h = Window.GetHeight();
 
-// ── Background ───────────────────────────────────────────────────────────────
-bg_img    = Image("background.png");
-bg_sprite = Sprite(bg_img);
+// ── Responsive Background ────────────────────────────────────────────────────
+bg_image = Image("background.png");
+bg_w = bg_image.GetWidth();
+bg_h = bg_image.GetHeight();
+
+screen_ratio = screen_w / screen_h;
+bg_ratio = bg_w / bg_h;
+
+if (screen_ratio > bg_ratio) {
+    // Screen is wider than image aspect
+    scale_factor = screen_w / bg_w;
+} else {
+    // Screen is taller than image aspect
+    scale_factor = screen_h / bg_h;
+}
+
+scaled_bg = bg_image.Scale(bg_w * scale_factor, bg_h * scale_factor);
+bg_sprite = Sprite(scaled_bg);
+bg_sprite.SetX(screen_w / 2 - scaled_bg.GetWidth() / 2);
+bg_sprite.SetY(screen_h / 2 - scaled_bg.GetHeight() / 2);
 bg_sprite.SetZ(-10);
 
-// ── Teks Loading ─────────────────────────────────────────────────────────────
-// Putih tulang: RGB(243/255, 244/255, 246/255)
-status_img    = Image.Text("Loading System...", 0.95, 0.96, 0.96);
+
+// ── Teks Loading (Font Crimson) ───────────────────────────────────────────────
+status_img = Image.Text("SYSTEM BOOTING...", 0.95, 0.96, 0.96, 1.0, "Crimson Text SemiBold 16");
 status_sprite = Sprite(status_img);
 status_sprite.SetX(screen_w / 2 - status_img.GetWidth() / 2);
-status_sprite.SetY(screen_h - 100);
+status_sprite.SetY(screen_h / 2 + 60);
 status_sprite.SetZ(10);
 status_sprite.SetOpacity(0);
 
-// ── Sistem Partikel Melayang ─────────────────────────────────────────────────
-particle_img = Image("particle.png");
-num_particles = 30;
 
-for (i = 0; i < num_particles; i++) {
-    particles[i].x = Math.Random() * screen_w;
-    particles[i].y = screen_h + Math.Random() * screen_h; // Spawn secara acak di bawah layar
-    
-    particles[i].speed = 0.5 + Math.Random() * 1.5;
-    particles[i].wobble_speed = 0.01 + Math.Random() * 0.03;
-    particles[i].wobble_offset = Math.Random() * 10;
-    
-    particles[i].sprite = Sprite(particle_img);
-    particles[i].sprite.SetZ(0); // Berada di antara background dan teks
-    
-    // Variasi ukuran dan opacity agar terlihat ada depth (jauh/dekat)
-    scale = 0.3 + Math.Random() * 0.7;
-    particles[i].sprite.SetImage(particle_img.Scale(particle_img.GetWidth() * scale, particle_img.GetHeight() * scale));
-    particles[i].sprite.SetOpacity(0.1 + Math.Random() * 0.4);
+// ── Orbit Spinner Animation ──────────────────────────────────────────────────
+particle_img = Image("particle.png");
+// Scale particle slightly for better look if needed
+particle_img = particle_img.Scale(particle_img.GetWidth() * 0.5, particle_img.GetHeight() * 0.5);
+
+num_dots = 3;
+radius = 25;
+center_x = screen_w / 2;
+center_y = screen_h / 2;
+
+i = 0;
+while (i < num_dots) {
+    dots[i].sprite = Sprite(particle_img);
+    dots[i].sprite.SetZ(10);
+    dots[i].sprite.SetOpacity(0);
+    dots[i].offset = (Math.Pi() * 2 / num_dots) * i;
+    i++;
 }
 
 // ── Animasi Frame Loop ───────────────────────────────────────────────────────
@@ -48,31 +64,32 @@ frame = 0;
 fun refresh_cb() {
     frame++;
     
-    // Teks fade-in lambat dan berkedip halus (breathing effect)
+    // Teks fade-in lalu breathing effect
     if (frame <= 60) {
         status_sprite.SetOpacity(frame / 60.0);
+        
+        i = 0;
+        while (i < num_dots) {
+            dots[i].sprite.SetOpacity(frame / 60.0);
+            i++;
+        }
     } else {
-        breath = Math.Sin(frame / 30.0) * 0.2 + 0.8; // Bernapas antara 0.6 - 1.0
-        status_sprite.SetOpacity(breath);
+        breath = (Math.Sin(frame / 20.0) + 1.0) / 2.0; // Nilai 0.0 sampai 1.0
+        status_sprite.SetOpacity(0.4 + breath * 0.6);  // Nilai 0.4 sampai 1.0
     }
     
-    // Perbarui posisi setiap partikel
-    for (i = 0; i < num_particles; i++) {
-        // Melayang ke atas
-        particles[i].y -= particles[i].speed;
+    // Orbiting dots
+    i = 0;
+    while (i < num_dots) {
+        // Kecepatan putaran
+        angle = frame / 15.0 + dots[i].offset;
         
-        // Gerakan goyang kiri-kanan (wobble)
-        wobble = Math.Sin(frame * particles[i].wobble_speed + particles[i].wobble_offset) * 1.5;
-        particles[i].x += wobble;
+        x = center_x + Math.Cos(angle) * radius - particle_img.GetWidth() / 2;
+        y = center_y + Math.Sin(angle) * radius - particle_img.GetHeight() / 2;
         
-        // Reset jika melewati batas atas layar
-        if (particles[i].y < -50) {
-            particles[i].y = screen_h + 50;
-            particles[i].x = Math.Random() * screen_w;
-        }
-        
-        particles[i].sprite.SetX(particles[i].x);
-        particles[i].sprite.SetY(particles[i].y);
+        dots[i].sprite.SetX(x);
+        dots[i].sprite.SetY(y);
+        i++;
     }
 }
 Plymouth.SetRefreshFunction(refresh_cb);
@@ -80,8 +97,10 @@ Plymouth.SetRefreshFunction(refresh_cb);
 // ── Callback Keluar ──────────────────────────────────────────────────────────
 fun quit_cb() {
     status_sprite.SetOpacity(0);
-    for (i = 0; i < num_particles; i++) {
-        particles[i].sprite.SetOpacity(0);
+    i = 0;
+    while (i < num_dots) {
+        dots[i].sprite.SetOpacity(0);
+        i++;
     }
 }
 Plymouth.SetQuitFunction(quit_cb);

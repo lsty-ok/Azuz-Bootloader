@@ -8,8 +8,8 @@
 desktop-image:     "background.png"
 desktop-color:     "#111111"
 title-text:        ""
-message-font:      "font-mono 12"
-terminal-font:     "font-mono 14"
+message-font:      "Crimson Text SemiBold 14"
+terminal-font:     "Crimson Text SemiBold 16"
 terminal-box:      "terminal_box_*.png"
 
 # ── Title & Branding (Kiri) ──────────────────────────────────────────────────
@@ -19,7 +19,7 @@ terminal-box:      "terminal_box_*.png"
   width  = 400
   height = 30
   text   = "AZUZ-OS BOOTLOADER"
-  font   = "font-main 18"
+  font   = "Crimson Text SemiBold 24"
   color  = "#F3F4F6"
   align  = "left"
 }
@@ -30,7 +30,7 @@ terminal-box:      "terminal_box_*.png"
   width  = 200
   height = 15
   text   = "SYSTEM_BOOT"
-  font   = "font-mono 10"
+  font   = "Crimson Text SemiBold 12"
   color  = "#D1D5DB"
   align  = "left"
 }
@@ -41,7 +41,7 @@ terminal-box:      "terminal_box_*.png"
   width  = 200
   height = 15
   text   = "v2.1.0-AESTHETIC"
-  font   = "font-mono 10"
+  font   = "Crimson Text SemiBold 12"
   color  = "#82AAFF"
   align  = "left"
 }
@@ -52,7 +52,7 @@ terminal-box:      "terminal_box_*.png"
   top                      = 160
   width                    = 450
   height                   = 350
-  item_font                = "font-mono 12"
+  item_font                = "Crimson Text SemiBold 14"
   item_color               = "#D1D5DB"
   selected_item_color      = "#FFFFFF"
   item_height              = 48
@@ -83,7 +83,7 @@ terminal-box:      "terminal_box_*.png"
   width  = 600
   height = 15
   text   = "SYSTEM STATUS: OPTIMAL"
-  font   = "font-mono 10"
+  font   = "Crimson Text SemiBold 12"
   color  = "#D1D5DB"
   align  = "left"
 }
@@ -94,7 +94,7 @@ terminal-box:      "terminal_box_*.png"
   width  = 600
   height = 15
   text   = "[↑↓] NAVIGATE   [ENTER] SELECT"
-  font   = "font-mono 10"
+  font   = "Crimson Text SemiBold 12"
   color  = "#82AAFF"
   align  = "left"
 }
